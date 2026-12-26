@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Heat and heavy rain at the same time now balance: their offsets are added, instead of
+  heat cancelling the rain drop. A day at or above the hot-day threshold today or in the
+  next 2 days, a current heatwave warning, or a dry lawn still keeps the full raise. The
+  weather plan shows "heatwave eased by rain" or "heat eased by rain".
+
 ## 0.4.0
 
 - Changes are always made automatically before the mow. The Apply now button, the
