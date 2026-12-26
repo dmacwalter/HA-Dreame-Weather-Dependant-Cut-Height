@@ -19,6 +19,7 @@ seasonal rules.
 | Heatwave | a current BOM heatwave warning, or a 3-day mean of (max + min) / 2 at 29.5 °C or more in any window ending today to 2 days ahead; held 3 days | +1.0 cm |
 
 Priority, highest first: heatwave, heat or dry spell, heavy rain, dry season, normal.
+When heat (or a heatwave) and heavy rain overlap, their offsets are added; see below.
 
 ### Townsville's seasons
 
@@ -37,10 +38,21 @@ after-rain drop only fires on a genuine downpour.
   doesn't lower the cut in the dry season. Set the dry-season offset to 0 to mow at the
   baseline all year.
 - **Coming back.** On 1 October the height steps back down from the dry-season height,
-  half a centimetre per apply. Heat wins over
-rain on purpose: a hot spell straight after a downpour is when the grass is most
-stressed, and cutting low then works against it. Swap the order in
-`custom_components/dreame_smart_cut_height/plan.py` if you'd rather.
+  half a centimetre per apply.
+
+### Heat and heavy rain together
+
+Until 0.5.0 heat always won, so a downpour that broke a heatwave changed nothing for
+days: the heatwave test includes the past 2 days and is then held for 3 more. On
+26 December 2026 the garden had 41 mm of rain and a full water balance, with a forecast of
+32 to 33 °C, and the plan still said heatwave.
+
+Now the two offsets are added while both apply, because wet soil relieves the stress the
+raise is for. The full raise stays when the heat is severe or the soil isn't wet: a
+forecast max at the hot-day threshold (34 °C) today or in the next 2 days, a current
+heatwave warning, or a dry spell. The 29.5 °C heatwave estimate alone isn't enough, since
+warm wet-season nights reach it on ordinary days. This rule is a judgement, not something
+taken from the extension guidance.
 
 Each zone's target is its baseline plus the offset, on the A1's 0.5 cm grid, kept within
 3.0 to 7.0 cm. Raises happen at once; lowering is one 0.5 cm step per apply, no more than

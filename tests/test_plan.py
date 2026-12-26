@@ -115,6 +115,40 @@ def test_heat_beats_rain():
     assert r["why"] == "heat" and r["offset"] == 0.5
 
 
+def test_rain_eases_heat_that_is_only_held():
+    d = weather(**NORMAL, overrides={TODAY - 1: dict(rain=40)})
+    r = run(d, heat_until="2026-12-12")
+    assert (r["why"], r["offset"]) == ("heat eased by rain", 0.0)
+    r = run(d, heat_until="2026-12-12", wave_until="2026-12-12")
+    assert (r["why"], r["offset"]) == ("heatwave eased by rain", 0.5)
+
+
+def test_rain_eases_a_warm_forecast_below_the_hot_day_threshold():
+    # 33/27 for three days: over the 29.5 °C mean, but no 34 °C day and no warning.
+    o = {k: dict(max_=33, min_=27) for k in (TODAY, TODAY + 1, TODAY + 2)}
+    r = run(weather(**NORMAL, overrides=o), rain_until="2026-12-12")
+    assert r["wave"] and r["why"] == "heatwave eased by rain"
+    assert run(weather(**NORMAL, overrides=o))["why"] == "heatwave"
+
+
+def test_heatwave_warning_or_dry_lawn_is_not_eased_by_rain():
+    d = weather(**NORMAL, overrides={TODAY - 1: dict(rain=40)})
+    assert run(d, heat_warning=True)["why"] == "heatwave"
+    r = run(d, bucket=-20, heat_until="2026-12-12")
+    assert (r["why"], r["offset"]) == ("heat", 0.5)
+
+
+def test_downpour_after_a_heatwave_26_december_2026():
+    # The garden's own readings, then the BOM forecast. Usual height 4.0, both raises +0.5.
+    o = {TODAY - 2: dict(max_=33.4, min_=25.1), TODAY - 1: dict(max_=34.4, min_=27.4, rain=0.8),
+         TODAY: dict(max_=32, min_=26, rain=41.2), TODAY + 1: dict(max_=32, min_=26),
+         TODAY + 2: dict(max_=33, min_=26)}
+    r = run(weather(**NORMAL, overrides=o), today="2026-12-26", bucket=22.1, p=dict(wave_offset=0.5))
+    assert r["wave"] and r["heavy"]
+    assert (r["why"], r["offset"]) == ("heatwave eased by rain", 0.0)
+    assert zone_next(r["offset"], r["can_lower"], 4.0, 4.5) == 4.0
+
+
 def test_dry_from_smart_irrigation_water_balance():
     r = run(weather(**NORMAL), bucket=-20)
     assert r["dry"] and r["why"] == "dry spell"

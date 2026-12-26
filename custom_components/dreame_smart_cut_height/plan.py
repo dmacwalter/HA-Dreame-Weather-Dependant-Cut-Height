@@ -107,7 +107,14 @@ def plan(*, daily, i, today, rain_until="1970-01-01", heat_until="1970-01-01",
     wave = today <= wave_until
     hot = today <= heat_until
     wet = growing and today <= rain_until
-    if wave:
+    # Heat and heavy rain together: the wet soil takes the edge off the heat, so the two
+    # offsets are added. A properly hot day ahead or a Bureau warning still wins outright,
+    # and so does a lawn that is dry despite the rain.
+    eased = wet and (wave or hot) and not (hot_ahead or heat_warning or dry)
+    if eased:
+        why = "heatwave eased by rain" if wave else "heat eased by rain"
+        offset = (p["wave_offset"] if wave else p["hot_offset"]) + p["rain_offset"]
+    elif wave:
         why, offset = "heatwave", p["wave_offset"]
     elif hot or dry:
         why, offset = ("heat" if hot else "dry spell"), p["hot_offset"]

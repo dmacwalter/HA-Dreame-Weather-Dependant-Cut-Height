@@ -37,12 +37,15 @@ The weather picks an offset, which is added to the usual height of every managed
 | Dry season | May to September with none of the rules below | +0.5 | 4.0 cm |
 | Heat | forecast max 34 °C or more today or in the next 2 days; held 3 days | +0.5 | 4.0 cm |
 | Dry spell | Smart Irrigation water balance -15 mm or lower, until it is back to 0 | +0.5 | 4.0 cm |
+| Heat or heatwave, with heavy rain | both holds running, and no 34 °C day ahead, heatwave warning or dry spell | the two added: 0 or +0.5 | 3.5 or 4.0 cm |
 | Heatwave | a heatwave warning for your area, or a 3-day mean of (max + min) / 2 at 29.5 °C or more; held 3 days | +1.0 | 4.5 cm |
 
 - Seasons are the Bureau of Meteorology's for northern Australia: wet 1 October to
   30 April, dry 1 May to 30 September. They are fixed in `plan.py`; south of the tropics
   the rules will need changing.
 - Heatwave beats heat or dry spell, which beat heavy rain, which beats the dry season.
+  The exception is heat and heavy rain together: their offsets are added, unless a hot
+  day is still ahead, a heatwave warning is current or the lawn is dry.
 - Raise at once, lower slowly: one 0.5 cm step at most every 2 days.
 - Targets stay on the A1's 3.0 to 7.0 cm range, in 0.5 cm steps.
 - Every threshold and offset is a number entity you can change from a dashboard.
